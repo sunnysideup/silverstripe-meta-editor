@@ -47,6 +47,7 @@ class MetaEditorPageColumn implements GridField_ColumnProvider
             default:
                 break;
         }
+        return null;
     }
 
     /**
@@ -89,5 +90,6 @@ class MetaEditorPageColumn implements GridField_ColumnProvider
 
             return $output;
         }
+        return null;
     }
 }
