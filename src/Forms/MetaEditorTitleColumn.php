@@ -2,6 +2,7 @@
 
 namespace Axllent\MetaEditor\Forms;
 
+use ReflectionClass;
 use Axllent\MetaEditor\Lib\MetaEditorPermissions;
 use Axllent\MetaEditor\MetaEditor;
 use SilverStripe\CMS\Model\SiteTree;
@@ -158,6 +159,7 @@ class MetaEditorTitleColumn extends GridFieldDataColumns implements GridField_Co
 
             return '<span class="non-editable">Meta tags not editable</span>';
         }
+        return null;
     }
 
     /**
@@ -218,7 +220,7 @@ class MetaEditorTitleColumn extends GridFieldDataColumns implements GridField_Co
         $data = $request->postVar($gridField->getName());
 
         $modelClass = $gridField->getList()->dataClass;
-        $modelClassDB = (new \ReflectionClass($modelClass))->getShortName();
+        $modelClassDB = (new ReflectionClass($modelClass))->getShortName();
 
         $title_field = Config::inst()
             ->get(MetaEditor::class, 'meta_title_field');
@@ -246,6 +248,10 @@ class MetaEditorTitleColumn extends GridFieldDataColumns implements GridField_Co
 
         foreach ($data as $id => $params) {
             $page = self::getAllEditableRecords()->byID((int) $id);
+
+            if (!$page || !$page->canEdit()) {
+                throw new HTTPResponse_Exception('Permission denied', 403);
+            }
 
             $errors = [];
 
@@ -282,11 +288,11 @@ class MetaEditorTitleColumn extends GridFieldDataColumns implements GridField_Co
                         WHERE " . $identifier
                     );
                     foreach ($query as $row) {
-                        $menuTitle = '\'' . Convert::raw2sql($row['MenuTitle']) . '\'';
+                        $menuTitle = "'" . Convert::raw2sql($row['MenuTitle']) . "'";
                         if (is_null($row['MenuTitle'])) {
-                            $menuTitle = '\'' . Convert::raw2sql($row[$title_field]) . '\'';
+                            $menuTitle = "'" . Convert::raw2sql($row[$title_field]) . "'";
                         }
-                        if ($menuTitle == $sqlValue) { // set back to NULL
+                        if ($menuTitle === $sqlValue) { // set back to NULL
                             $menuTitle = 'NULL';
                         }
                         DB::query(
@@ -369,7 +375,7 @@ class MetaEditorTitleColumn extends GridFieldDataColumns implements GridField_Co
      */
     public function ajaxResponse($message, $data = [])
     {
-        $response = new HTTPResponse();
+        $response = HTTPResponse::create();
         $response->addHeader(
             'X-Status',
             rawurlencode($message)
@@ -410,11 +416,11 @@ class MetaEditorTitleColumn extends GridFieldDataColumns implements GridField_Co
 
         $list = SiteTree::get();
 
-        if (!empty($ignore)) {
-            $list = $list->exclude('ClassName', $ignore); // remove error pages etc
+        if ($ignore !== []) {
+            $list = $list->exclude(['ClassName' => $ignore]); // remove error pages etc
         }
 
-        return $list->sort('Sort');
+        return $list->sort(['Sort' => 'ASC']);
     }
 
     /**

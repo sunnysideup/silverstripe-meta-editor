@@ -47,6 +47,7 @@ class MetaEditorPageLinkColumn implements GridField_ColumnProvider
             default:
                 break;
         }
+        return null;
     }
 
     /**
@@ -81,5 +82,6 @@ class MetaEditorPageLinkColumn implements GridField_ColumnProvider
             return '<a href="' . $link . '?stage=Stage" target="_blank" class="btn btn-secondary no-text font-icon-eye" title="View page"></a><br />' .
                 '<a href="' . $edit_link . '" class="btn btn-secondary no-text font-icon-edit" title="Edit page"></a>';
         }
+        return null;
     }
 }

@@ -2,9 +2,9 @@
 
 namespace Axllent\MetaEditor\Forms\GridField;
 
+use SilverStripe\Model\ArrayData;
 use SilverStripe\Forms\GridField\GridField_HTMLProvider;
 use SilverStripe\ORM\FieldType\DBField;
-use SilverStripe\View\ArrayData;
 use SilverStripe\View\HTML;
 use SilverStripe\View\SSViewer;
 
@@ -69,7 +69,7 @@ class GridFieldLevelup implements GridField_HTMLProvider
             ]
         );
 
-        $template = SSViewer::get_templates_by_class($this, '', __CLASS__);
+        $template = SSViewer::get_templates_by_class($this, '', self::class);
 
         return [
             'before' => $forTemplate->renderWith($template),
