@@ -1,6 +1,9 @@
 <?php
 namespace Axllent\MetaEditor;
 
+use SilverStripe\CMS\Model\RedirectorPage;
+use SilverStripe\CMS\Model\VirtualPage;
+use SilverStripe\ErrorPage\ErrorPage;
 use SilverStripe\Core\ClassInfo;
 use SilverStripe\Admin\ModelAdmin;
 use SilverStripe\View\Requirements;
@@ -10,21 +13,15 @@ use SilverStripe\Core\Injector\Injector;
 use Goldfinch\Seo\Forms\GridField\MetaEditorSEOColumn;
 use Axllent\MetaEditor\Forms\MetaEditorPageColumn;
 use Axllent\MetaEditor\Forms\MetaEditorTitleColumn;
-use SilverStripe\Forms\GridField\GridFieldButtonRow;
-use SilverStripe\Forms\GridField\GridFieldDetailForm;
 use SilverStripe\Forms\GridField\GridFieldEditButton;
-use Axllent\MetaEditor\Forms\MetaEditorPageLinkColumn;
-use SilverStripe\Forms\GridField\GridField_ActionMenu;
 use SilverStripe\Forms\GridField\GridFieldDataColumns;
 use SilverStripe\Forms\GridField\GridFieldPrintButton;
 use SilverStripe\Forms\GridField\GridFieldAddNewButton;
-use SilverStripe\Forms\GridField\GridFieldDeleteAction;
 use SilverStripe\Forms\GridField\GridFieldExportButton;
 use SilverStripe\Forms\GridField\GridFieldImportButton;
 use Axllent\MetaEditor\Forms\GridField\GridFieldLevelup;
 use TractorCow\Fluent\Extension\FluentSiteTreeExtension;
 use Axllent\MetaEditor\Forms\MetaEditorDescriptionColumn;
-use SilverStripe\Forms\GridField\GridField_ActionMenuItem;
 use Goldfinch\Seo\Forms\GridField\GridFieldEditNoInlineButton;
 
 class MetaEditor extends ModelAdmin
@@ -78,8 +75,8 @@ class MetaEditor extends ModelAdmin
      * @config array
      */
     private static $non_editable_page_types = [
-        'SilverStripe\\CMS\\Model\\RedirectorPage',
-        'SilverStripe\\CMS\\Model\\VirtualPage',
+        RedirectorPage::class,
+        VirtualPage::class,
     ];
 
     /**
@@ -89,7 +86,7 @@ class MetaEditor extends ModelAdmin
      * @config array
      */
     private static $hidden_page_types = [
-        'SilverStripe\\ErrorPage\\ErrorPage',
+        ErrorPage::class,
     ];
 
     /**
@@ -130,7 +127,7 @@ class MetaEditor extends ModelAdmin
      *
      * @return void
      */
-    public function init()
+    protected function init()
     {
         parent::init();
         Requirements::css('goldfinch/silverstripe-meta-editor: css/meta-editor.css');
@@ -207,8 +204,8 @@ class MetaEditor extends ModelAdmin
                 ->setDisplayFields($displayFields);
 
             $config->addComponent(new MetaEditorPageColumn());
-            $config->addComponent(new MetaEditorTitleColumn());
-            $config->addComponent(new MetaEditorDescriptionColumn());
+            $config->addComponent(MetaEditorTitleColumn::create());
+            $config->addComponent(MetaEditorDescriptionColumn::create());
 
             if (class_exists(MetaEditorSEOColumn::class))
             {
@@ -257,15 +254,8 @@ class MetaEditor extends ModelAdmin
         if (!empty($this->request->requestVar('PagesWithWarnings'))) {
             $search_filter = true;
             $list          = $list->filterByCallback(
-                function ($item) {
-                    if (!empty(MetaEditorTitleColumn::getErrors($item))
-                        || !empty(MetaEditorDescriptionColumn::getErrors($item))
-                    ) {
-                        return true;
-                    }
-
-                    return false;
-                }
+                fn($item) => !empty(MetaEditorTitleColumn::getErrors($item))
+                    || !empty(MetaEditorDescriptionColumn::getErrors($item))
             );
         }
 
@@ -275,7 +265,7 @@ class MetaEditor extends ModelAdmin
                 $subclasses = ClassInfo::getValidSubClasses($class);
                 $ignore     = array_merge(array_keys($subclasses), $ignore);
             }
-            if (!empty($ignore)) {
+            if ($ignore !== []) {
                 // remove error pages etc
                 $list = $list->exclude('ClassName', $ignore);
             }
@@ -290,19 +280,17 @@ class MetaEditor extends ModelAdmin
 
         if ($fluent) {
             $list = $list->filterbyCallBack(
-                function ($page) {
-                    return $page->existsInLocale();
-                }
+                fn($page) => $page->existsInLocale()
             );
         }
 
-        return $list->count() ? $list : SiteTree::get()->filter('ID', 0);
+        return $list->count() ? $list : SiteTree::get()->filter(['ID' => 0]);
     }
 
-    public function getManagedModelTabs()
+    protected function getManagedModelTabs()
     {
         $tabs = parent::getManagedModelTabs();
-        $tabs = $tabs->sort('Title', 'DESC');
+        $tabs = $tabs->sort(['Title' => 'DESC']);
 
         // foreach ($tabs as $k => $tab) {
         //     if ($k === 0) {

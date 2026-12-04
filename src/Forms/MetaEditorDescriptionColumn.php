@@ -154,6 +154,7 @@ class MetaEditorDescriptionColumn extends MetaEditorTitleColumn
 
             return ''; // blank
         }
+        return null;
     }
 
     /**

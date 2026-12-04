@@ -1,39 +1,39 @@
 {
-    "name": "goldfinch/silverstripe-meta-editor",
-    "description": "Meta Editor for Silverstripe",
-    "type": "silverstripe-vendormodule",
-    "homepage": "https://github.com/goldfinch/silverstripe-meta-editor",
-    "keywords": [
-        "silverstripe",
-        "seo",
-        "editing",
-        "metatitle",
-        "metadescription"
-    ],
-    "license": "MIT",
-    "authors": [
-        {
-            "name": "Ralph Slooten",
-            "homepage": "http://www.axllent.org/"
-        }
-    ],
-    "support": {
-        "issues": "https://github.com/goldfinch/silverstripe-meta-editor/issues"
-    },
-    "require": {
-        "silverstripe/vendor-plugin": "^1.0 || ^2.0",
-        "silverstripe/framework": "^4.0 || ^5.0"
-    },
-    "extra": {
-        "expose": [
-            "css",
-            "images",
-            "javascript"
-        ]
-    },
-    "autoload": {
-        "psr-4": {
-            "Axllent\\MetaEditor\\": "src/"
-        }
+  "name": "goldfinch/silverstripe-meta-editor",
+  "description": "Meta Editor for Silverstripe",
+  "type": "silverstripe-vendormodule",
+  "homepage": "https://github.com/goldfinch/silverstripe-meta-editor",
+  "keywords": [
+    "silverstripe",
+    "seo",
+    "editing",
+    "metatitle",
+    "metadescription"
+  ],
+  "license": "MIT",
+  "authors": [
+    {
+      "name": "Ralph Slooten",
+      "homepage": "http://www.axllent.org/"
     }
+  ],
+  "support": {
+    "issues": "https://github.com/goldfinch/silverstripe-meta-editor/issues"
+  },
+  "require": {
+    "silverstripe/vendor-plugin": "^3.0",
+    "silverstripe/framework": "^6.0"
+  },
+  "extra": {
+    "expose": [
+      "css",
+      "images",
+      "javascript"
+    ]
+  },
+  "autoload": {
+    "psr-4": {
+      "Axllent\\MetaEditor\\": "src/"
+    }
+  }
 }
