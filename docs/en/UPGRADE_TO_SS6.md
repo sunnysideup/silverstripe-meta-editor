@@ -13,9 +13,9 @@ Projects staying on SS4/SS5 must pin to the previous release of this module.
 
 ## Optional module dependencies
 
-**🚨 CRITICAL REVIEW REQUIRED: `src/MetaEditor.php` and `src/Forms/MetaEditorTitleColumn.php` integrate with the optional modules `tractorcow/silverstripe-fluent` and `goldfinch/silverstripe-seo`. These are not declared in `composer.json`. Confirm that SS6-compatible versions of both are installed in your project.**
+**🚨 CRITICAL REVIEW REQUIRED: `src/MetaEditor.php` and `src/Forms/MetaEditorTitleColumn.php` integrate with the optional modules `tractorcow/silverstripe-fluent` and `goldfinch/silverstripe-seo`. They are optional and only listed under `suggest` in `composer.json`. If you use them, confirm that SS6-compatible versions are installed in your project.**
 
-**🚨 CRITICAL REVIEW REQUIRED: Fluent table names (e.g. `SiteTree_Localised`) are hard-coded in raw SQL. Verify they still match your Fluent version's schema, and test saving on a localised site.**
+**🚨 CRITICAL REVIEW REQUIRED: Fluent table names (e.g. `SiteTree_Localised`) are hard-coded in raw SQL (the record ID and locale are now cast/escaped). Verify they still match your Fluent version's schema, and test saving on a localised site.**
 
 ## Other
 

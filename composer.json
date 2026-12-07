@@ -24,6 +24,10 @@
     "silverstripe/vendor-plugin": "^3.0",
     "silverstripe/framework": "^6.0"
   },
+  "suggest": {
+    "tractorcow/silverstripe-fluent": "Edit meta data per locale on localised sites",
+    "goldfinch/silverstripe-seo": "Adds additional SEO columns to the meta editor"
+  },
   "extra": {
     "expose": [
       "css",

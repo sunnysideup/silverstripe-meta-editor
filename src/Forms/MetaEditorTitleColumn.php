@@ -217,7 +217,7 @@ class MetaEditorTitleColumn extends GridFieldDataColumns implements GridField_Co
      */
     public function handleAction($gridField, $request)
     {
-        $data = $request->postVar($gridField->getName());
+        $data = (array) $request->postVar($gridField->getName());
 
         $modelClass = $gridField->getList()->dataClass;
         $modelClassDB = (new ReflectionClass($modelClass))->getShortName();
@@ -256,10 +256,13 @@ class MetaEditorTitleColumn extends GridFieldDataColumns implements GridField_Co
             $errors = [];
 
             $identifier = $fluent ?
-            "RecordID = {$page->ID} AND Locale = '{$locale}'" :
-            "ID = {$page->ID}";
+            "RecordID = " . (int) $page->ID . " AND Locale = '" . Convert::raw2sql($locale) . "'" :
+            "ID = " . (int) $page->ID;
 
-            foreach ($params as $fieldName => $val) {
+            foreach ((array) $params as $fieldName => $val) {
+                if (!is_string($val)) {
+                    continue;
+                }
                 $val = trim(preg_replace('/\s+/', ' ', $val));
                 if ($val) {
                     $sqlValue = "'" . Convert::raw2sql($val) . "'";
